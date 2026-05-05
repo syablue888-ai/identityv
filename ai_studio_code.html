@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第五人格隨機角色抽選</title>
+    <style>
+        :root {
+            --primary-color: #4a4e69;
+            --secondary-color: #9a8c98;
+            --accent-color: #c9ada7;
+            --bg-color: #22223b;
+            --card-bg: #403d39;
+            --text-color: #f2e9e4;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        h1 {
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            color: var(--accent-color);
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            max-width: 1200px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            width: 300px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            text-align: center;
+            border: 2px solid var(--primary-color);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        h2 {
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        .result-box {
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ffd166;
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        .team-result {
+            font-size: 1.2rem;
+            line-height: 1.5;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: background 0.3s;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        select {
+            padding: 5px;
+            border-radius: 5px;
+            background: var(--text-color);
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        .footer {
+            margin-top: 40px;
+            font-size: 0.8rem;
+            color: var(--secondary-color);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>第五人格 隨機角色助手</h1>
+
+    <div class="container">
+        <!-- 單人求生者 -->
+        <div class="card">
+            <h2>單人求生者</h2>
+            <div class="result-box" id="singleSurvivorResult">? ? ?</div>
+            <button onclick="drawSingleSurvivor()">抽取求生者</button>
+        </div>
+
+        <!-- 單人監管者 -->
+        <div class="card">
+            <h2>單人監管者</h2>
+            <div class="result-box" id="singleHunterResult">? ? ?</div>
+            <button onclick="drawSingleHunter()">抽取監管者</button>
+        </div>
+
+        <!-- 朋友組隊隨機 -->
+        <div class="card">
+            <h2>朋友組隊隨機</h2>
+            <div class="control-group">
+                <label for="playerCount">隊伍人數：</label>
+                <select id="playerCount">
+                    <option value="1">1 人</option>
+                    <option value="2">2 人</option>
+                    <option value="3">3 人</option>
+                    <option value="4" selected>4 人</option>
+                </select>
+            </div>
+            <div class="result-box team-result" id="teamResult">? ? ?</div>
+            <button onclick="drawTeamSurvivors()">抽取全隊角色</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        角色名單已更新至：法羅女士、鬥牛士、騎士、牙醫
+    </div>
+
+    <script>
+        const survivors = [
+            "幸運兒", "園丁", "律師", "慈善家", "醫生", "傭兵", "空軍", "前鋒", 
+            "機械師", "冒險家", "魔術師", "盲女", "祭司", "調香師", "牛仔", "舞女", 
+            "先知", "入殮師", "勘探員", "咒術師", "野人", "雜技演員", "大副", "調酒師", 
+            "郵差", "守墓人", "囚徒", "昆蟲學者", "畫家", "擊球手", "玩具商", "病患", 
+            "心理學家", "小說家", "小女孩", "哭泣小丑", "教授", "古董商", "作曲家", 
+            "記者", "飛行家", "啦啦隊員", "木偶師", "法羅女士", "鬥牛士", "騎士"
+        ];
+
+        const hunters = [
+            "廠長", "傑克", "紅蝶", "小丑", "鹿頭", "蜘蛛", "黃衣之主", "宿傘之魂", 
+            "攝影師", "瘋眼", "夢之女巫", "愛哭鬼", "孽蜥", "紅夫人", "26 號守衛 (邦邦)", 
+            "使徒", "小提琴家", "雕刻家", "博士", "破輪", "漁女", "蠟像師", "噩夢", 
+            "紀錄員", "隱士", "歌劇演員", "愚人金", "時空之影", "喧囂", "牙醫"
+        ];
+
+        // 隨機整數
+        function getRandomInt(max) {
+            return Math.floor(Math.random() * max);
+        }
+
+        // 抽取單個求生者
+        function drawSingleSurvivor() {
+            const resultDiv = document.getElementById('singleSurvivorResult');
+            resultDiv.innerText = survivors[getRandomInt(survivors.length)];
+        }
+
+        // 抽取單個監管者
+        function drawSingleHunter() {
+            const resultDiv = document.getElementById('singleHunterResult');
+            resultDiv.innerText = hunters[getRandomInt(hunters.length)];
+        }
+
+        // 抽取隊伍角色 (不重複)
+        function drawTeamSurvivors() {
+            const count = parseInt(document.getElementById('playerCount').value);
+            const resultDiv = document.getElementById('teamResult');
+            
+            // 洗牌算法
+            let shuffled = [...survivors].sort(() => 0.5 - Math.random());
+            let selected = shuffled.slice(0, count);
+            
+            resultDiv.innerHTML = selected.map((name, index) => `P${index + 1}: ${name}`).join('<br>');
+        }
+    </script>
+</body>
+</html>
